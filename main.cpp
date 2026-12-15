@@ -1,9 +1,47 @@
-
 #include <GL/glut.h>
 
-void drawFishBody()
+struct Fish
 {
-    glColor3f(1.0f, 0.55f, 0.1f);
+    float x;
+    float y;
+    float z;
+
+    float rotation;
+    float tailAngle;
+
+    float r;
+    float g;
+    float b;
+};
+
+const int FISH_COUNT = 4;
+
+Fish fishes[FISH_COUNT] =
+{
+    // Peixe 1 - Laranja
+    {-2.5f, 4.0f, -1.2f,
+      0.0f, 0.0f,
+      1.0f, 0.55f, 0.10f},
+
+    // Peixe 2 - Vermelho
+    {2.5f, 4.0f, 1.2f,
+     180.0f, 0.0f,
+     0.92f, 0.25f, 0.25f},
+
+    // Peixe 3 - Amarelo
+    {-2.5f, 2.0f, 1.2f,
+      0.0f, 0.0f,
+      0.96f, 0.83f, 0.28f},
+
+    // Peixe 4 - Azul
+    {2.5f, 2.0f, -1.2f,
+     180.0f, 0.0f,
+     0.21f, 0.49f, 0.87f}
+};
+
+void drawFishBody(float r, float g, float b)
+{
+    glColor3f(r, g, b);
 
     glPushMatrix();
 
@@ -12,7 +50,6 @@ void drawFishBody()
 
     glPopMatrix();
 }
-
 
 void drawFishTail(float tailAngle)
 {
@@ -45,6 +82,40 @@ void drawFishTail(float tailAngle)
     glPopMatrix();
 }
 
+
+void drawFishTail(float tailAngle,
+                  float r, float g, float b)
+{
+    // Garantir os limites da rotacao
+    if (tailAngle > 20.0f)
+        tailAngle = 20.0f;
+
+    if (tailAngle < -20.0f)
+        tailAngle = -20.0f;
+
+    glColor3f(r * 0.75f,
+              g * 0.75f,
+              b * 0.75f);
+
+    glPushMatrix();
+
+        // Posicionar o pivot
+        glTranslatef(-0.50f, 0.0f, 0.0f);
+
+        // Rotacao local em torno do eixo Y
+        glRotatef(tailAngle, 0.0f, 1.0f, 0.0f);
+
+        glBegin(GL_TRIANGLES);
+
+            // Coordenadas locais da cauda
+            glVertex3f( 0.00f,  0.00f, 0.0f);
+            glVertex3f(-0.50f,  0.40f, 0.0f);
+            glVertex3f(-0.50f, -0.40f, 0.0f);
+
+        glEnd();
+
+    glPopMatrix();
+}
 
 void drawFishEyes()
 {
@@ -88,10 +159,11 @@ void drawFishEyes()
     glPopMatrix();
 }
 
-
-void drawFishFins()
+void drawFishFins(float r, float g, float b)
 {
-    glColor3f(0.85f, 0.35f, 0.05f);
+    glColor3f(r * 0.75f,
+              g * 0.75f,
+              b * 0.75f);
 
     glBegin(GL_TRIANGLES);
 
@@ -118,16 +190,48 @@ void drawFishFins()
     glEnd();
 }
 
-void drawFish(float tailAngle)
+void drawFish(float tailAngle,
+              float r, float g, float b)
 {
     glPushMatrix();
 
-        drawFishBody();
-        drawFishTail(tailAngle);
+        drawFishBody(r, g, b);
+        drawFishTail(tailAngle, r, g, b);
         drawFishEyes();
-        drawFishFins();
+        drawFishFins(r, g, b);
 
     glPopMatrix();
+}
+
+void drawFishes()
+{
+    for (int i = 0; i < FISH_COUNT; i++)
+    {
+        glPushMatrix();
+
+            // Posicao individual
+            glTranslatef(
+                fishes[i].x,
+                fishes[i].y,
+                fishes[i].z
+            );
+
+            // Orientacao individual
+            glRotatef(
+                fishes[i].rotation,
+                0.0f, 1.0f, 0.0f
+            );
+
+            // Desenhar a instancia
+            drawFish(
+                fishes[i].tailAngle,
+                fishes[i].r,
+                fishes[i].g,
+                fishes[i].b
+            );
+
+        glPopMatrix();
+    }
 }
 
 void drawSand()
@@ -266,14 +370,7 @@ void display()
     drawAxes();
     drawSand();
     drawTank();
-
-    glPushMatrix();
-
-        glTranslatef(0.0f, 3.0f, 0.0f);
-        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-        drawFish(0.0f);
-
-    glPopMatrix();
+    drawFishes();
 
     glutSwapBuffers();
 }
