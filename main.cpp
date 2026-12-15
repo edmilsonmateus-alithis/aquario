@@ -6,6 +6,71 @@ void drawCube()
     glutWireCube(2.0f);
 }
 
+
+void drawTank()
+{
+    glColor3f(0.6f, 0.8f, 1.0f);
+    glLineWidth(2.0f);
+
+    glBegin(GL_LINES);
+
+        // Base inferior (AB, BC, CD, DA)
+
+        // AB
+        glVertex3f(-5.0f, 0.0f, 3.0f);
+        glVertex3f( 5.0f, 0.0f, 3.0f);
+
+        // BC
+        glVertex3f(5.0f, 0.0f,  3.0f);
+        glVertex3f(5.0f, 0.0f, -3.0f);
+
+        // CD
+        glVertex3f( 5.0f, 0.0f, -3.0f);
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+
+        // DA
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+        glVertex3f(-5.0f, 0.0f,  3.0f);
+
+        // Base superior (EF, FG, GH, HE)
+
+        // EF
+        glVertex3f(-5.0f, 6.0f, 3.0f);
+        glVertex3f( 5.0f, 6.0f, 3.0f);
+
+        // FG
+        glVertex3f(5.0f, 6.0f,  3.0f);
+        glVertex3f(5.0f, 6.0f, -3.0f);
+
+        // GH
+        glVertex3f( 5.0f, 6.0f, -3.0f);
+        glVertex3f(-5.0f, 6.0f, -3.0f);
+
+        // HE
+        glVertex3f(-5.0f, 6.0f, -3.0f);
+        glVertex3f(-5.0f, 6.0f,  3.0f);
+
+        // Arestas verticais (AE, BF, CG, DH)
+
+        // AE
+        glVertex3f(-5.0f, 0.0f, 3.0f);
+        glVertex3f(-5.0f, 6.0f, 3.0f);
+
+        // BF
+        glVertex3f(5.0f, 0.0f, 3.0f);
+        glVertex3f(5.0f, 6.0f, 3.0f);
+
+        // CG
+        glVertex3f(5.0f, 0.0f, -3.0f);
+        glVertex3f(5.0f, 6.0f, -3.0f);
+
+        // DH
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+        glVertex3f(-5.0f, 6.0f, -3.0f);
+
+    glEnd();
+}
+
 void drawAxes()
 {
     glLineWidth(2.0f);
@@ -38,14 +103,14 @@ void display()
     glLoadIdentity();
 
     gluLookAt(
-        8.0, 6.0, 10.0,
-        0.0, 0.0,  0.0,
+        14.0, 10.0, 16.0,
+        0.0, 3.0,  0.0,
         0.0, 1.0,  0.0
     );
 
     drawAxes();
 
-    drawCube();
+    drawTank();
 
     glutSwapBuffers();
 }
