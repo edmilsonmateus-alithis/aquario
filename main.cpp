@@ -1,11 +1,156 @@
 
 #include <GL/glut.h>
 
-void drawCube()
+void drawFishBody()
 {
-    glutWireCube(2.0f);
+    glColor3f(1.0f, 0.55f, 0.1f);
+
+    glPushMatrix();
+
+        glScalef(0.60f, 0.30f, 0.23f);
+        glutSolidSphere(1.0, 24, 24);
+
+    glPopMatrix();
 }
 
+
+void drawFishTail(float tailAngle)
+{
+    // Garantir os limites da rotacao
+    if (tailAngle > 20.0f)
+        tailAngle = 20.0f;
+
+    if (tailAngle < -20.0f)
+        tailAngle = -20.0f;
+
+    glColor3f(0.85f, 0.35f, 0.05f);
+
+    glPushMatrix();
+
+        // Posicionar o pivot
+        glTranslatef(-0.50f, 0.0f, 0.0f);
+
+        // Rotacao local em torno do eixo Y
+        glRotatef(tailAngle, 0.0f, 1.0f, 0.0f);
+
+        glBegin(GL_TRIANGLES);
+
+            // Coordenadas locais da cauda
+            glVertex3f( 0.00f,  0.00f, 0.0f);
+            glVertex3f(-0.50f,  0.40f, 0.0f);
+            glVertex3f(-0.50f, -0.40f, 0.0f);
+
+        glEnd();
+
+    glPopMatrix();
+}
+
+
+void drawFishEyes()
+{
+    // OLHOS
+    glColor3f(1.0f, 1.0f, 1.0f);
+
+    // Olho direito
+    glPushMatrix();
+
+        glTranslatef(0.38f, 0.10f, 0.19f);
+        glutSolidSphere(0.09, 16, 16);
+
+    glPopMatrix();
+
+    // Olho esquerdo
+    glPushMatrix();
+
+        glTranslatef(0.38f, 0.10f, -0.19f);
+        glutSolidSphere(0.09, 16, 16);
+
+    glPopMatrix();
+
+
+    // PUPILAS
+    glColor3f(0.0f, 0.0f, 0.0f);
+
+    // Pupila direita
+    glPushMatrix();
+
+        glTranslatef(0.40f, 0.10f, 0.25f);
+        glutSolidSphere(0.05, 12, 12);
+
+    glPopMatrix();
+
+    // Pupila esquerda
+    glPushMatrix();
+
+        glTranslatef(0.40f, 0.10f, -0.25f);
+        glutSolidSphere(0.05, 12, 12);
+
+    glPopMatrix();
+}
+
+
+void drawFishFins()
+{
+    glColor3f(0.85f, 0.35f, 0.05f);
+
+    glBegin(GL_TRIANGLES);
+
+        // Barbatana dorsal
+        glVertex3f(-0.30f, 0.20f, 0.0f);
+        glVertex3f(-0.15f, 0.40f, 0.0f);
+        glVertex3f( 0.15f, 0.25f, 0.0f);
+
+        // Barbatana inferior
+        glVertex3f(-0.30f, -0.20f, 0.0f);
+        glVertex3f(-0.15f, -0.40f, 0.0f);
+        glVertex3f( 0.15f, -0.25f, 0.0f);
+
+        // Barbatana lateral direita
+        glVertex3f( 0.10f,  0.00f, 0.18f);
+        glVertex3f(-0.30f, -0.18f, 0.30f);
+        glVertex3f(-0.10f, -0.05f, 0.20f);
+
+        // Barbatana lateral esquerda
+        glVertex3f( 0.10f,  0.00f, -0.18f);
+        glVertex3f(-0.30f, -0.18f, -0.30f);
+        glVertex3f(-0.10f, -0.05f, -0.20f);
+
+    glEnd();
+}
+
+void drawFish(float tailAngle)
+{
+    glPushMatrix();
+
+        drawFishBody();
+        drawFishTail(tailAngle);
+        drawFishEyes();
+        drawFishFins();
+
+    glPopMatrix();
+}
+
+void drawSand()
+{
+    // Cor da areia
+    glColor3f(0.85f, 0.73f, 0.52f);
+
+    glBegin(GL_QUADS);
+
+        // Vertice A
+        glVertex3f(-5.0f, 0.0f, 3.0f);
+
+        // Vertice B
+        glVertex3f(5.0f, 0.0f, 3.0f);
+
+        // Vertice C
+        glVertex3f(5.0f, 0.0f, -3.0f);
+
+        // Vertice D
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+
+    glEnd();
+}
 
 void drawTank()
 {
@@ -102,15 +247,33 @@ void display()
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
+    /* Visão padrão*/
     gluLookAt(
         14.0, 10.0, 16.0,
         0.0, 3.0,  0.0,
         0.0, 1.0,  0.0
     );
 
-    drawAxes();
+    /* Visão de Cima
+    gluLookAt(
+        0.0, 20.0,  0.0,
+        0.0,  3.0,  0.0,
+        0.0,  0.0, -1.0
+    );
+    */
 
+
+    drawAxes();
+    drawSand();
     drawTank();
+
+    glPushMatrix();
+
+        glTranslatef(0.0f, 3.0f, 0.0f);
+        glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+        drawFish(0.0f);
+
+    glPopMatrix();
 
     glutSwapBuffers();
 }
