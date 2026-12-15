@@ -10,6 +10,11 @@ const int ALGAE_COUNT = 5;
 const int LEAF_COUNT = 5;
 const int LEAF_SEGMENTS = 16;
 
+const float GLASS_R = 0.55f;
+const float GLASS_G = 0.85f;
+const float GLASS_B = 0.75f;
+const float GLASS_ALPHA = 0.20f;
+
 struct TailAnimation
 {
     float amplitude;
@@ -567,6 +572,69 @@ void drawSand()
     glEnd();
 }
 
+void drawTankGlass()
+{
+    // Activar a transparencia
+    glEnable(GL_BLEND);
+
+    glBlendFunc(
+        GL_SRC_ALPHA,
+        GL_ONE_MINUS_SRC_ALPHA
+    );
+
+    // Desactivar a escrita de profundidade
+    glDepthMask(GL_FALSE);
+
+    // Definir a cor RGBA do vidro
+    glColor4f(
+        GLASS_R,
+        GLASS_G,
+        GLASS_B,
+        GLASS_ALPHA
+    );
+
+    glBegin(GL_QUADS);
+
+        // PAREDE ESQUERDA - X = -5
+        // D, A, E, H
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+        glVertex3f(-5.0f, 0.0f,  3.0f);
+        glVertex3f(-5.0f, 6.0f,  3.0f);
+        glVertex3f(-5.0f, 6.0f, -3.0f);
+
+
+        // PAREDE TRASEIRA - Z = -3
+        // D, H, G, C
+        glVertex3f(-5.0f, 0.0f, -3.0f);
+        glVertex3f(-5.0f, 6.0f, -3.0f);
+        glVertex3f( 5.0f, 6.0f, -3.0f);
+        glVertex3f( 5.0f, 0.0f, -3.0f);
+
+
+        // PAREDE DIANTEIRA - Z = +3
+        // A, B, F, E
+        glVertex3f(-5.0f, 0.0f, 3.0f);
+        glVertex3f( 5.0f, 0.0f, 3.0f);
+        glVertex3f( 5.0f, 6.0f, 3.0f);
+        glVertex3f(-5.0f, 6.0f, 3.0f);
+
+
+        // PAREDE DIREITA - X = +5
+        // B, C, G, F
+        glVertex3f(5.0f, 0.0f,  3.0f);
+        glVertex3f(5.0f, 0.0f, -3.0f);
+        glVertex3f(5.0f, 6.0f, -3.0f);
+        glVertex3f(5.0f, 6.0f,  3.0f);
+
+    glEnd();
+
+    // Restaurar a escrita de profundidade
+    glDepthMask(GL_TRUE);
+
+    // Desactivar a transparencia
+    glDisable(GL_BLEND);
+}
+
 void drawTank()
 {
     glColor3f(0.6f, 0.8f, 1.0f);
@@ -709,6 +777,9 @@ void display()
     drawAlgaes();
 
     drawFishes();
+
+    // OBJECTOS TRANSLUCIDOS
+    drawTankGlass();
 
     glutSwapBuffers();
 }
