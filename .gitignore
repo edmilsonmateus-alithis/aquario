@@ -1,0 +1,17 @@
+# Code::Blocks
+*.layout
+*.depend
+
+# Directorios de compilacao
+bin/
+obj/
+
+# Ficheiros compilados
+*.exe
+*.o
+*.obj
+
+# Ficheiros temporarios
+*.log
+*.bak
+*.tmp
