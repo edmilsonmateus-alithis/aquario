@@ -37,6 +37,7 @@
 		<Compiler>
 			<Add option="-Wall" />
 			<Add directory="C:/Program Files/CodeBlocks/MinGW/x86_64-w64-mingw32/include" />
+			<Add directory="C:/Users/Hp/Documents/uma-26-27/Computação gráfica/aquario/include" />
 		</Compiler>
 		<Linker>
 			<Add library="freeglut" />
@@ -46,7 +47,20 @@
 			<Add library="gdi32" />
 			<Add directory="C:/Program Files/CodeBlocks/MinGW/x86_64-w64-mingw32/lib" />
 		</Linker>
-		<Unit filename="main.cpp" />
+		<Unit filename="include/algae.h" />
+		<Unit filename="include/animation.h" />
+		<Unit filename="include/camera.h" />
+		<Unit filename="include/config.h" />
+		<Unit filename="include/fish.h" />
+		<Unit filename="include/scene.h" />
+		<Unit filename="include/tank.h" />
+		<Unit filename="src/algae.cpp" />
+		<Unit filename="src/animation.cpp" />
+		<Unit filename="src/camera.cpp" />
+		<Unit filename="src/fish.cpp" />
+		<Unit filename="src/main.cpp" />
+		<Unit filename="src/scene.cpp" />
+		<Unit filename="src/tank.cpp" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>
