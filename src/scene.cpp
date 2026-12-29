@@ -29,6 +29,56 @@ static void drawAxes()
     glEnd();
 }
 
+// Renderizar os objectos transparentes
+// respeitando a ordem de profundidade.
+static void drawTransparentObjects()
+{
+    // Guardar o estado actual do OpenGL.
+    glPushAttrib(
+        GL_ENABLE_BIT |
+        GL_COLOR_BUFFER_BIT |
+        GL_DEPTH_BUFFER_BIT |
+        GL_POLYGON_BIT |
+        GL_CURRENT_BIT
+    );
+
+    // Manter o teste de profundidade activo.
+    glEnable(GL_DEPTH_TEST);
+
+    // Activar a seleccao das faces.
+    glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
+
+    // Desenhar as paredes posteriores.
+    glCullFace(GL_FRONT);
+
+    drawTankGlass();
+
+    // Desenhar apenas as faces frontais
+    // das esferas.
+    glCullFace(GL_BACK);
+
+    // Activar a transparencia das bolhas.
+    glEnable(GL_BLEND);
+
+    glBlendFunc(
+        GL_SRC_ALPHA,
+        GL_ONE_MINUS_SRC_ALPHA
+    );
+
+    // Suspender a escrita de profundidade.
+    glDepthMask(GL_FALSE);
+
+    // Desenhar as bolhas e os reflexos.
+    drawBubbles();
+
+    // Desenhar as paredes anteriores.
+    drawTankGlass();
+
+    // Restaurar o estado anterior do OpenGL.
+    glPopAttrib();
+}
+
 void display()
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -47,9 +97,10 @@ void display()
 
     drawFishes();
 
-    // OBJECTOS TRANSLUCIDOS
-    drawTankGlass();
+    // Objectos transparentes
+    drawTransparentObjects();
 
+    // Apresentar o fotograma
     glutSwapBuffers();
 }
 

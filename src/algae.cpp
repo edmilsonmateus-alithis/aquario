@@ -5,66 +5,88 @@
 
 static Algae algae[ALGAE_COUNT] =
 {
-    // Alga 1
-    {-4.2f, -2.2f, 1.4f, 0.25f, 0.25f, 0.0f},
+    // Alga 1 - Fase inicial de 0 graus
+    {
+        -4.2f, -2.2f,
+        1.4f, 0.25f, 0.25f,
+        0.0f,
+        0.0f * PI / 180.0f
+    },
 
-    // Alga 2
-    { 4.2f, -2.2f, 1.4f, 0.25f, 0.25f, 30.0f},
+    // Alga 2 - Fase inicial de 72 graus
+    {
+        4.2f, -2.2f,
+        1.4f, 0.25f, 0.25f,
+        30.0f,
+        72.0f * PI / 180.0f
+    },
 
-    // Alga 3
-    {-4.2f,  2.2f, 1.4f, 0.25f, 0.25f, 60.0f},
+    // Alga 3 - Fase inicial de 144 graus
+    {
+        -4.2f, 2.2f,
+        1.4f, 0.25f, 0.25f,
+        60.0f,
+        144.0f * PI / 180.0f
+    },
 
-    // Alga 4
-    { 4.2f,  2.2f, 1.4f, 0.25f, 0.25f, 90.0f},
+    // Alga 4 - Fase inicial de 216 graus
+    {
+        4.2f, 2.2f,
+        1.4f, 0.25f, 0.25f,
+        90.0f,
+        216.0f * PI / 180.0f
+    },
 
-    // Alga 5
-    { 0.0f,  2.2f, 1.4f, 0.25f, 0.25f, 120.0f}
+    // Alga 5 - Fase inicial de 288 graus
+    {
+        0.0f, 2.2f,
+        1.4f, 0.25f, 0.25f,
+        120.0f,
+        288.0f * PI / 180.0f
+    }
 };
 
 static void drawAlgaeLeaf(float height,
-                   float width,
-                   float curvature)
+                          float width,
+                          float curvature)
 {
     glBegin(GL_QUAD_STRIP);
 
     for (int i = 0; i <= LEAF_SEGMENTS; i++)
     {
-        // Parametro entre 0 e 1
+        // Parametro normalizado entre 0 e 1.
         float u = static_cast<float>(i)
                 / LEAF_SEGMENTS;
 
-        // Altura
+        // Altura do segmento.
         float y = height * u;
 
-        // Curvatura
-        float x = curvature *
-                  std::sin(TWO_PI * u);
+        // Afastamento progressivo combinado
+        // com a curvatura sinusoidal.
+        float x = ALGAE_SPREAD * u +
+                  curvature * std::sin(TWO_PI * u);
 
-        // Largura variavel
-        float w = width *
-                  std::sin(PI * u);
+        // Largura variavel da folha.
+        float w = width * std::sin(PI * u);
 
-        // Garantir extremidades exactas
+        // Garantir extremidades com largura nula.
         if (i == 0 || i == LEAF_SEGMENTS)
-        {
-            x = 0.0f;
             w = 0.0f;
-        }
 
-        // Vertice esquerdo
+        // Vertice esquerdo.
         glVertex3f(x - w / 2.0f, y, 0.0f);
 
-        // Vertice direito
+        // Vertice direito.
         glVertex3f(x + w / 2.0f, y, 0.0f);
     }
 
     glEnd();
 }
 
-
 static void drawAlgae(float height,
-               float width,
-               float curvature)
+                      float width,
+                      float curvature,
+                      float phase)
 {
     const float colors[LEAF_COUNT][3] =
     {
@@ -88,7 +110,7 @@ static void drawAlgae(float height,
     {
         glPushMatrix();
 
-            // Distribuicao angular das folhas
+            // Distribuicao angular das folhas.
             float angle = i *
                 (360.0f / LEAF_COUNT);
 
@@ -97,14 +119,30 @@ static void drawAlgae(float height,
                 0.0f, 1.0f, 0.0f
             );
 
-            // Cor individual
+            // Calcular a fase individual da folha.
+            float leafPhase =
+                phase + i * LEAF_PHASE_STEP;
+
+            // Calcular o angulo de oscilacao.
+            float swayAngle =
+                ALGAE_AMPLITUDE *
+                std::sin(leafPhase);
+
+            // Aplicar a oscilacao individual
+            // em torno do eixo Z local.
+            glRotatef(
+                swayAngle,
+                0.0f, 0.0f, 1.0f
+            );
+
+            // Cor individual da folha.
             glColor3f(
                 colors[i][0],
                 colors[i][1],
                 colors[i][2]
             );
 
-            // Construir uma folha
+            // Construir a folha.
             drawAlgaeLeaf(
                 height * heightFactors[i],
                 width,
@@ -123,26 +161,49 @@ void drawAlgaes()
 
         glPushMatrix();
 
-            // Posicionar sobre o fundo de areia
+            // Posicionar sobre o fundo de areia.
             glTranslatef(
                 plant.x,
                 0.0f,
                 plant.z
             );
 
-            // Orientacao da planta completa
+            // Orientacao original da planta.
             glRotatef(
                 plant.rotation,
                 0.0f, 1.0f, 0.0f
             );
 
-            // Construir a planta
+            // Construir a planta com folhas animadas.
             drawAlgae(
                 plant.height,
                 plant.width,
-                plant.curvature
+                plant.curvature,
+                plant.phase
             );
 
         glPopMatrix();
+    }
+}
+
+void updateAlgae(float deltaTime)
+{
+    for (int i = 0; i < ALGAE_COUNT; i++)
+    {
+        Algae &plant = algae[i];
+
+        // Actualizar a fase da animacao
+        // considerando o tempo real decorrido.
+        plant.phase +=
+            TWO_PI * ALGAE_FREQUENCY * deltaTime;
+
+        // Normalizar a fase entre 0 e 2PI.
+        plant.phase = std::fmod(
+            plant.phase,
+            TWO_PI
+        );
+
+        if (plant.phase < 0.0f)
+            plant.phase += TWO_PI;
     }
 }

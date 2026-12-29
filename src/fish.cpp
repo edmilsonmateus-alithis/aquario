@@ -267,7 +267,8 @@ void updateTails(float deltaTime)
         TailAnimation &animation =
             fish.tailAnimation;
 
-        // Actualizar a fase da oscilacao
+        // Actualizar a fase da oscilacao em radianos,
+        // considerando a frequencia (Hz) e o deltaTime (s).
         animation.phase +=
             TWO_PI * animation.frequency * deltaTime;
 
@@ -296,7 +297,8 @@ void updateFishes(float deltaTime)
         CircularTrajectory &trajectory =
             fish.trajectory;
 
-        // Actualizar o angulo da trajectoria
+        // Actualizar o angulo da trajectoria utilizando
+        // a velocidade angular (rad/s) e o deltaTime (s).
         trajectory.orbitAngle +=
             trajectory.angularSpeed * deltaTime;
 
